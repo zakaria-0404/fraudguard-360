@@ -1,0 +1,86 @@
+# ============ DATA (IMPORTANT : ne jamais versionner) ============
+data/raw/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
+# Modèles entraînés
+models/*.pkl
+models/*.pt
+models/*.h5
+models/*.onnx
+!models/.gitkeep
+
+# ============ PYTHON ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ============ ENVIRONNEMENTS VIRTUELS ============
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# ============ JUPYTER ============
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ============ IDE ============
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ============ SECRETS (JAMAIS commiter !) ============
+.env
+*.key
+*.pem
+kaggle.json
+credentials.json
+secrets.yaml
+configs/secrets.yaml
+
+# ============ LOGS ============
+*.log
+logs/
+mlruns/
+mlflow.db
+
+# ============ DOCKER ============
+.docker/
+
+# ============ TESTS ============
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ============ TEMPORAIRE ============
+tmp/
+temp/
+*.bak
+*.tmp

@@ -1,0 +1,119 @@
+# ============ FraudGuard-360 · Configuration globale ============
+# Ce fichier centralise tous les paramètres du projet.
+# Aucune valeur hardcodée dans le code : tout passe par ici.
+
+project:
+  name: FraudGuard-360
+  version: 0.1.0
+  author: Zachary
+  description: Système de détection de fraude bancaire temps réel
+
+# ============ DONNÉES ============
+data:
+  # Chemins (adaptés Colab par défaut)
+  root_dir: /content/drive/MyDrive/fraudguard-360/data
+  raw_dir: ${data.root_dir}/raw
+  processed_dir: ${data.root_dir}/processed
+
+  # Dataset principal
+  main_dataset: ieee-cis-fraud-detection
+
+  # Colonnes spéciales
+  target_column: isFraud
+  id_column: TransactionID
+  time_column: TransactionDT
+
+# ============ SPLITTING TEMPOREL ============
+# IMPORTANT : toujours split temporel pour éviter data leakage
+split:
+  method: temporal
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+
+# ============ PREPROCESSING ============
+preprocessing:
+  # Stratégies d'imputation
+  numeric_imputation: median      # mean, median, or -999 sentinel
+  categorical_imputation: missing  # string to use for NaN
+
+  # Encoding des catégorielles
+  categorical_encoding: target    # target, label, onehot
+
+  # Gestion du déséquilibre
+  balance_method: class_weight    # none, class_weight, smote, undersample
+
+  # Colonnes à supprimer (>90% manquant)
+  drop_threshold_missing: 0.95
+
+# ============ MODÈLES ============
+models:
+  xgboost:
+    objective: binary:logistic
+    eval_metric: aucpr
+    n_estimators: 1000
+    early_stopping_rounds: 50
+    learning_rate: 0.05
+    max_depth: 8
+    min_child_weight: 10
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_seed: 42
+    tree_method: hist
+    device: cuda  # cuda, cpu
+
+  autoencoder:
+    # Phase 2
+    input_dim: null  # auto-détecté
+    hidden_dims: [256, 128, 64]
+    bottleneck_dim: 32
+    activation: relu
+    dropout: 0.2
+    learning_rate: 0.001
+    batch_size: 1024
+    epochs: 50
+    early_stopping_patience: 10
+
+  gnn:
+    # Phase 3
+    architecture: GraphSAGE  # GCN, GraphSAGE, GAT
+    hidden_dim: 128
+    num_layers: 3
+    dropout: 0.3
+    learning_rate: 0.005
+
+# ============ ÉVALUATION ============
+evaluation:
+  # Métrique principale (imbalanced classification)
+  primary_metric: pr_auc
+  secondary_metrics:
+    - roc_auc
+    - f1_weighted
+    - precision_at_k
+
+  # Intervalles de confiance par bootstrap
+  bootstrap_n_iterations: 1000
+  confidence_level: 0.95
+
+  # Seuil de décision
+  threshold: auto  # auto = optimisé sur validation, sinon valeur entre 0 et 1
+
+# ============ TRACKING MLFLOW ============
+mlflow:
+  tracking_uri: ${data.root_dir}/mlruns
+  experiment_name: fraudguard-360
+  autolog: true
+
+# ============ HYPERPARAMETER TUNING ============
+optuna:
+  n_trials: 50
+  timeout_minutes: 60
+  study_name: fraudguard-xgb-tuning
+  direction: maximize  # car PR-AUC à maximiser
+
+# ============ LOGGING ============
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: logs/fraudguard.log
